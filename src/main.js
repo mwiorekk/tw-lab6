@@ -1,49 +1,121 @@
+const API_KEY =
+  "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImJ2cGF1ZGN5aHRzdXB3YnljcmdmIiwicm9sZSI6ImFub24iLCJpYXQiOjE3Nzk2NjgyMzEsImV4cCI6MjA5NTI0NDIzMX0.f7TDduc2qdcXGzEYXq-4reg0ouy3aJLTAQBhRSyZHwU";
+const API_URL = "https://bvpaudcyhtsupwbycrgf.supabase.co/rest/v1/articles";
+// udostępnianie prywatnego klucza API w kodzie źródłowym (w dodatku na stornie klienta) jest bardzo złym pomysłem
+// laboratorium tego wymaga, ale w prawdziwym projekcie byłby to błąd kardynalny
+
 import dayjs from "dayjs";
-import objectSupport from "dayjs/plugin/objectSupport";
 
-dayjs.extend(objectSupport);
-
-const dialog = document.getElementById("results-modal");
-const results = document.getElementById("results");
-
-const dateForm = document.getElementById("datePickerForm");
-dateForm.addEventListener("submit", (event) => {
-  event.preventDefault();
-  const day = document.getElementById("dateDayPicker").value;
-  const month = document.getElementById("dateMonthPicker").value;
-
-  if (!day || !month) {
-    alert("Proszę podać poprawne dane");
-    return;
-  }
-
-  console.log(day, month);
-
-  // -1 month bo js indeksuje miesiące od 0
-  const birthdayMonth = parseInt(month) - 1;
-  const birthdayDay = parseInt(day);
-
-  const birthdayMonthDays = dayjs().month(birthdayMonth).daysInMonth();
-
-  if (birthdayDay < 1 || birthdayDay > birthdayMonthDays) {
-    alert("Proszę podać poprawne dane");
-    return;
-  }
-
-  const birthdayDate = dayjs({
-    month: birthdayMonth,
-    date: birthdayDay,
+async function fetchArticles(order) {
+  const res = await fetch(`${API_URL}?order=${order}`, {
+    method: "GET",
+    headers: {
+      apikey: API_KEY,
+    },
   });
 
-  const birthdayDiffDays = Math.abs(birthdayDate.diff(dayjs(), "days"));
-  const birthdayDiffWeeks = Math.abs(birthdayDate.diff(dayjs(), "weeks"));
-  let extraText = ".";
-  if (birthdayDiffWeeks === 0) {
-    extraText = " W tym tygodniu są Twoje urodziny!";
+  if (!res.ok) {
+    console.log(`http error, status: ${res.status}`);
+    return;
   }
-  if (birthdayDiffDays === 0) {
-    extraText = " Dzisiaj są Twoje urodziny! Wszystkiego najlepszego!";
+
+  try {
+    const data = await res.json();
+    return data;
+  } catch (err) {
+    console.log(`error parsing json: ${err.message}`);
   }
-  results.textContent = `${birthdayDiffDays} ${birthdayDiffDays === 1 ? "dzień" : "dni"} (${birthdayDiffWeeks} ${birthdayDiffWeeks === 1 ? "tydzień" : "tygodni"})${extraText}`;
-  dialog.showModal();
+}
+
+const articlesContainer = document.getElementById("articles-table-body");
+const articleOrder = ["title", "subtitle", "author", "created_at", "content"];
+
+function addArticleToTable(article) {
+  const row = document.createElement("tr");
+  articleOrder.forEach((key) => {
+    if (key === "created_at") {
+      const cell = document.createElement("td");
+      cell.textContent = dayjs(article[key]).format("YYYY-MM-DD");
+      row.appendChild(cell);
+      return;
+    }
+
+    const cell = document.createElement("td");
+    cell.textContent = article[key];
+    row.appendChild(cell);
+  });
+  articlesContainer.appendChild(row);
+}
+
+const fetchArticlesForm = document.getElementById("fetch-articles-form");
+fetchArticlesForm.addEventListener("submit", async (event) => {
+  event.preventDefault();
+
+  const order = fetchArticlesForm["article-order-select"].value;
+
+  const data = await fetchArticles(order);
+  articlesContainer.innerHTML = "";
+  data.forEach((article) => {
+    addArticleToTable(article);
+  });
+});
+
+async function submitArticle(title, subtitle, author, date, content) {
+  const res = await fetch(API_URL, {
+    method: "POST",
+    headers: {
+      apikey: API_KEY,
+      "Content-Type": "application/json",
+    },
+    body: JSON.stringify({
+      title,
+      subtitle,
+      author,
+      content,
+      created_at: date,
+    }),
+  });
+
+  if (!res.ok) {
+    console.log(`http error, status: ${res.status}`);
+    return false;
+  }
+
+  return true;
+}
+
+const addArticleForm = document.getElementById("add-article-form");
+addArticleForm.addEventListener("submit", async (event) => {
+  event.preventDefault();
+  const title = addArticleForm["article-form-title"].value;
+  const subtitle = addArticleForm["article-form-subtitle"].value;
+  const author = addArticleForm["article-form-author"].value;
+  const date = addArticleForm["article-form-date"].value;
+  const content = addArticleForm["article-form-content"].value;
+
+  if (title === "" || subtitle === "" || author === "" || content === "") {
+    alert("Prosze wypełnić wszystkie pola");
+    return;
+  }
+
+  const dateObj = new Date(date);
+  if (isNaN(dateObj.getTime())) {
+    alert("Nieprawidłowa data");
+    return;
+  }
+
+  const res = await submitArticle(
+    title,
+    subtitle,
+    author,
+    dateObj.toISOString(),
+    content,
+  );
+  if (res) {
+    alert("Artykuł został dodany pomyślnie");
+    addArticleForm.reset();
+    window.location.reload();
+  } else {
+    alert("Nie udało się dodać artykułu");
+  }
 });

@@ -7,57 +7,111 @@
     <title>Laboratorium 6</title>
   </head>
   <body>
-    <main>
-      <section>
-        <h1 class="text-2xl font-bold text-primary">Czas od daty urodzenia</h1>
+    <main class="p-4 flex flex-col gap-8">
+      <header class="flex justify-center">
+        <h1 class="text-3xl font-bold">Laboratorium 6</h1>
+      </header>
+
+      <section class="flex justify-center flex-col items-center gap-4">
         <form
-          id="datePickerForm"
-          class="grid grid-cols-2 grid-rows-3 max-w-md gap-4 items-center"
+          id="fetch-articles-form"
+          class="flex flex-col content-center items-center gap-4"
         >
-          <label for="dateDayPicker">Dzień urodzenia:</label>
-          <input
-            type="number"
-            name="dateDayPicker"
-            id="dateDayPicker"
-            placeholder="1"
-            min="1"
-            max="31"
-          />
-          <label for="dateMonthPicker">Miesiąc urodzenia:</label>
-          <select name="dateMonthPicker" id="dateMonthPicker">
-            <option value="1">Styczeń</option>
-            <option value="2">Luty</option>
-            <option value="3">Marzec</option>
-            <option value="4">Kwiecień</option>
-            <option value="5">Maj</option>
-            <option value="6">Czerwiec</option>
-            <option value="7">Lipiec</option>
-            <option value="8">Sierpień</option>
-            <option value="9">Wrzesień</option>
-            <option value="10">Październik</option>
-            <option value="11">Listopad</option>
-            <option value="12">Grudzień</option>
+          <label>Wybierz kolejność artykułów</label>
+          <select
+            name="article-order-select"
+            id="article-order-select"
+            class="border border-black rounded-md p-2"
+          >
+            <option value="created_at.asc">po dacie, rosnąco</option>
+            <option value="created_at.desc">po dacie, malejąco</option>
+            <option value="title.asc">alfabetycznie</option>
           </select>
           <button
-            class="bg-blue-300 p-4 col-span-2"
+            class="bg-gray-500 p-4 rounded-md w-48 flex justify-center hover:cursor-pointer"
             type="submit"
-            id="dateSumbit"
+            id="fetch-articles-button"
+            name="fetch-articles-button"
           >
-            Sprawdź
+            Załaduj artykuły
+          </button>
+        </form>
+
+        <table class="border border-black w-4xl">
+          <caption>
+            <h2 class="text-2xl font-bold mb-4">Dostępne artykuły</h2>
+          </caption>
+          <thead>
+            <tr class="*:p-2">
+              <th>Tytuł</th>
+              <th>Podtytuł</th>
+              <th>Autor</th>
+              <th>Data utworzenia</th>
+              <th>Treść</th>
+            </tr>
+          </thead>
+          <tbody
+            id="articles-table-body"
+            class="[&>*:nth-child(odd)]:bg-gray-200"
+          ></tbody>
+        </table>
+      </section>
+
+      <section class="flex justify-center flex-col items-center">
+        <h2 class="text-2xl font-bold mb-4">Stwórz artykuł</h2>
+        <form
+          id="add-article-form"
+          class="flex flex-col flex-wrap w-4xl content-center items-center gap-2"
+        >
+          <label for="article-form-title">Tytuł</label>
+          <input
+            type="text"
+            name="article-form-title"
+            id="article-form-title"
+            placeholder="Tytuł"
+            class="w-md border border-black rounded-md"
+          />
+          <label for="article-form-subtitle">Podtytuł</label>
+          <input
+            type="text"
+            name="article-form-subtitle"
+            id="article-form-subtitle"
+            placeholder="Podtytuł"
+            class="w-md border border-black rounded-md"
+          />
+          <label for="article-form-author">Autor</label>
+          <input
+            type="text"
+            name="article-form-author"
+            id="article-form-author"
+            placeholder="Autor"
+            class="w-md border border-black rounded-md"
+          />
+          <label for="article-form-date">Data utworzenia</label>
+          <input
+            type="date"
+            name="article-form-date"
+            id="article-form-date"
+            placeholder="Data utworzenia"
+            class="w-md border border-black rounded-md"
+          />
+          <label for="article-form-content">Treść</label>
+          <textarea
+            name="article-form-content"
+            id="article-form-content"
+            placeholder="Treść artykułu"
+            class="w-md h-32 border border-black rounded-md"
+          ></textarea>
+          <button
+            class="bg-gray-500 p-4 rounded-md w-32 hover:cursor-pointer"
+            type="submit"
+            id="article-form-submit"
+          >
+            Dodaj artykuł
           </button>
         </form>
       </section>
     </main>
-    <dialog
-      id="results-modal"
-      class="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 p-2 bg-gray-200 text-red-600"
-    >
-      <div class="flex justify-end gap-12 text-xl">
-        <h2>Czas od daty urodzenia</h2>
-        <button commandfor="results-modal" command="close">X</button>
-      </div>
-      <p id="results"></p>
-    </dialog>
     <script type="module" src="/src/main.js"></script>
   </body>
 </html>
