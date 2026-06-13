@@ -47,33 +47,42 @@ function addArticleToTable(article) {
   articlesContainer.appendChild(row);
 }
 
+async function fetchAndDisplayArticles(order) {
+  const data = await fetchArticles(order);
+  articlesContainer.innerHTML = "";
+  data.forEach((article) => {
+    addArticleToTable(article);
+  });
+}
+
 const fetchArticlesForm = document.getElementById("fetch-articles-form");
 fetchArticlesForm.addEventListener("submit", async (event) => {
   event.preventDefault();
 
   const order = fetchArticlesForm["article-order-select"].value;
 
-  const data = await fetchArticles(order);
-  articlesContainer.innerHTML = "";
-  data.forEach((article) => {
-    addArticleToTable(article);
-  });
+  fetchAndDisplayArticles(order);
 });
 
 async function submitArticle(title, subtitle, author, date, content) {
+  const bodyData = {
+    title,
+    subtitle,
+    author,
+    content,
+  };
+
+  if (date !== "") {
+    bodyData.created_at = date;
+  }
+
   const res = await fetch(API_URL, {
     method: "POST",
     headers: {
       apikey: API_KEY,
       "Content-Type": "application/json",
     },
-    body: JSON.stringify({
-      title,
-      subtitle,
-      author,
-      content,
-      created_at: date,
-    }),
+    body: JSON.stringify(bodyData),
   });
 
   if (!res.ok) {
@@ -99,18 +108,12 @@ addArticleForm.addEventListener("submit", async (event) => {
   }
 
   const dateObj = new Date(date);
-  if (isNaN(dateObj.getTime())) {
-    alert("Nieprawidłowa data");
-    return;
+  let dateParsed = "";
+  if (!isNaN(dateObj.getTime())) {
+    dateParsed = dateObj.toISOString;
   }
 
-  const res = await submitArticle(
-    title,
-    subtitle,
-    author,
-    dateObj.toISOString(),
-    content,
-  );
+  const res = await submitArticle(title, subtitle, author, dateParsed, content);
   if (res) {
     alert("Artykuł został dodany pomyślnie");
     addArticleForm.reset();
@@ -118,4 +121,8 @@ addArticleForm.addEventListener("submit", async (event) => {
   } else {
     alert("Nie udało się dodać artykułu");
   }
+});
+
+window.addEventListener("load", () => {
+  fetchAndDisplayArticles("created_at.asc");
 });
