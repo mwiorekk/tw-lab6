@@ -110,7 +110,7 @@ addArticleForm.addEventListener("submit", async (event) => {
   const dateObj = new Date(date);
   let dateParsed = "";
   if (!isNaN(dateObj.getTime())) {
-    dateParsed = dateObj.toISOString;
+    dateParsed = dateObj.toISOString();
   }
 
   const res = await submitArticle(title, subtitle, author, dateParsed, content);
